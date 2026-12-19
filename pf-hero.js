@@ -3,12 +3,33 @@
    連チャン中のTOTALは5,000個・10,000個で段階的に強調。結果画面などから次へ進んだら一番上へ。
    既存の要素は消さずに移動するだけなので、各機種の script.js はそのまま動く。 */
 (function () {
+  // <script src="pf-hero.js" data-header="off"> ならヘッダーは触らない（独自ヘッダーの機種・v2用）
+  const OPTS = (document.currentScript && document.currentScript.dataset) || {};
   const $ = (s, r = document) => r.querySelector(s);
   const num = (t) => { const m = String(t || '').replace(/,/g, '').match(/\d+/); return m ? +m[0] : 0; };
   const fmt = (n) => n.toLocaleString();
   let best = 0;
 
   function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
+
+  function tabsBox() {
+    let tabs = $('#pf-tabs');
+    if (!tabs) {
+      tabs = el('<div id="pf-tabs"></div>');
+      const main = $('#main-screen');
+      main.parentNode.insertBefore(tabs, main.nextSibling);
+    }
+    return tabs;
+  }
+
+  // 通算RUSH成績をタブへ（どの機種でも）
+  function rushTab() {
+    const rsb = $('#rush-stats-bar');
+    if (!rsb || !$('#main-screen') || rsb.closest('details.pf-rush')) return;
+    const t = el('<details class="pf-tab pf-rush"><summary>🏆 通算RUSH成績</summary><div class="pf-tab-body"></div></details>');
+    t.querySelector('.pf-tab-body').appendChild(rsb);
+    tabsBox().appendChild(t);
+  }
 
   function setupHeader() {
     const header = $('#header');
@@ -18,7 +39,6 @@
     header.dataset.pfHero = '1';
 
     // ① 今のヘッダーの中身を、まるごと「くわしいデータ」タブへ移す
-    const tabs = el('<div id="pf-tabs"></div>');
     const data = el('<details class="pf-tab pf-data"><summary>📊 くわしいデータ</summary><div class="pf-tab-body"></div></details>');
     const body = data.querySelector('.pf-tab-body');
     // ヘッダー下に残す小さい行（モード・回転数・残り回数）
@@ -51,17 +71,8 @@
     header.appendChild(sub);
     header.classList.add('pf-hero-on');
 
-    const main = $('#main-screen');
-    main.parentNode.insertBefore(tabs, main.nextSibling);
-    tabs.appendChild(data);
+    tabsBox().appendChild(data);
 
-    // ③ 通算RUSH成績もタブへ
-    const rsb = $('#rush-stats-bar');
-    if (rsb) {
-      const t = el('<details class="pf-tab pf-rush"><summary>🏆 通算RUSH成績</summary><div class="pf-tab-body"></div></details>');
-      t.querySelector('.pf-tab-body').appendChild(rsb);
-      tabs.appendChild(t);
-    }
 
     const sync = () => {
       $('#pf-mochi').textContent = fmt(num(mochi.textContent));
@@ -94,6 +105,7 @@
 
   // ⑩ 連チャン中のTOTAL：5,000個〜目立たせる、10,000個〜金色で特大
   function tierTotals() {
+    if (OPTS.header === 'off') return; // 独自ヘッダーの機種は独自の強調表示を使う
     const main = $('#main-screen');
     if (!main) return;
     const cands = main.querySelectorAll('p, div, span');
@@ -164,6 +176,14 @@
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
+    const other = bar.querySelector('button');
+    if (other) {
+      // すでにボタン（演出ON/OFFなど）がある機種は、その隣に並べる
+      btn.classList.add('pf-fit-inline');
+      bar.classList.add('pf-has-inline-fit');
+      other.parentNode.insertBefore(btn, other);
+      return;
+    }
     bar.classList.add('pf-has-fit');
     bar.appendChild(btn);
     // 機種名がボタンに重ならないように：はみ出す時だけ文字を少し小さく（2段指定がない機種は1行に収める）
@@ -184,6 +204,6 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   }
 
-  function init() { hookBest(); setupHeader(); fitButton(); scrollTopOnNext(); tierTotals(); foldNav(); }
+  function init() { hookBest(); if (OPTS.header !== 'off') setupHeader(); rushTab(); fitButton(); scrollTopOnNext(); tierTotals(); foldNav(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
