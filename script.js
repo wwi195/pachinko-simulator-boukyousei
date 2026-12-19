@@ -230,8 +230,9 @@ function handleRushResultEnd() {
 function continueNextDay() {
   // コンプリート：実機と同じく営業日が変わったら最低点を取り直す（前日分は通算しない）
   Complete.reset();
-  game.bankedYen += ballsToYen(game.mochiDama);
-  game.mochiDama = 0;
+  // 持ち玉を500円単位で換金、端数はお菓子（オーナー 2026-12-20）
+  if (window.PFDay) PFDay.cashOut();
+  else { game.bankedYen += ballsToYen(game.mochiDama); game.mochiDama = 0; }
   game.dayNumber++;
   game.todaySpins = 0;
   game.eigyoAlertShown = false;
@@ -319,7 +320,7 @@ function render() {
 // ---- 差玉推移グラフ ----
 // 差玉 = 持ち玉 − 投資玉（1000円=250玉）。横軸は通常時の総回転数
 function currentDiffBalls() {
-  return Math.round(game.mochiDama - game.toushi / 4);
+  return Math.round(game.mochiDama + (game.bankedBalls || 0) - game.toushi / 4);
 }
 function recordSlump() {
   if (!game.slump) game.slump = [{ x: 0, y: 0 }];
