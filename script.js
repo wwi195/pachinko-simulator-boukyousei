@@ -241,6 +241,11 @@ function continueNextDay() {
   setState('normal_idle');
 }
 
+// 居座る（pf-day.js から呼ばれる）：その日のまま打ち続ける（営業終了の知らせはもう出さない）
+function pfStay() {
+  setState('normal_idle');
+}
+
 function handleEigyoHai() {
   continueNextDay();
 }
@@ -752,3 +757,6 @@ window.PF_AUTO = {
   stopStates: ['taiten_result'],
   rushEndStates: ['rush_result'],
 };
+
+// ---- 営業終了の扱い（pf-common/pf-day.js）：最初の2択画面で「居座る／翌日も打つ」を選び、営業終了は聞かずにその通り進める ----
+window.PF_DAY = { state: () => game.state, alertState: 'eigyo_alert', stay: 'pfStay', next: 'handleEigyoHai', day: () => game.dayNumber || 1 };
