@@ -157,42 +157,17 @@
     obs.observe(document.body, { childList: true, subtree: true });
   }
 
-  // 機種名の横に「画面を整える」ボタン：ズームを元に戻して一番上へ
-  function fitButton() {
+  // 機種名がはみ出す時だけ文字を少し小さく（2段指定 .tb-l がない機種は1行に収める）
+  function fitTitle() {
     const bar = $('#title-bar');
-    if (!bar || $('#pf-fit')) return;
-    const btn = document.createElement('button');
-    btn.id = 'pf-fit';
-    btn.type = 'button';
-    btn.setAttribute('aria-label', '画面を整える（ズームを戻して一番上へ）');
-    btn.innerHTML = '<span class="pf-fit-ico">⤢</span><span class="pf-fit-txt">整える</span>';
-    btn.addEventListener('click', () => {
-      const vp = document.querySelector('meta[name="viewport"]');
-      if (vp) {
-        const orig = vp.getAttribute('content');
-        // 一瞬だけ拡大を禁止すると、スマホの拡大がリセットされる（すぐ元に戻すので、その後もピンチ拡大はできる）
-        vp.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1');
-        setTimeout(() => vp.setAttribute('content', orig), 400);
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-    const other = bar.querySelector('button');
-    if (other) {
-      // すでにボタン（演出ON/OFFなど）がある機種は、その隣に並べる
-      btn.classList.add('pf-fit-inline');
-      bar.classList.add('pf-has-inline-fit');
-      other.parentNode.insertBefore(btn, other);
-      return;
-    }
-    bar.classList.add('pf-has-fit');
-    bar.appendChild(btn);
-    // 機種名がボタンに重ならないように：はみ出す時だけ文字を少し小さく（2段指定がない機種は1行に収める）
+    if (!bar || bar.querySelector('button')) return; // 独自ボタン付きのタイトル（v2）は触らない
     const split = !!bar.querySelector('.tb-l');
     if (!split) bar.classList.add('pf-one-line');
     const over = () => {
       if (!split) return bar.scrollWidth > bar.clientWidth + 1;
-      const limit = btn.getBoundingClientRect().left - 4;
-      return [...bar.querySelectorAll('.tb-l')].some((e) => e.getBoundingClientRect().right > limit);
+      const r = bar.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(bar).paddingRight) || 0;
+      return [...bar.querySelectorAll('.tb-l')].some((e) => e.getBoundingClientRect().right > r.right - pad + 1);
     };
     const fit = () => {
       bar.style.fontSize = '';
@@ -204,6 +179,6 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   }
 
-  function init() { hookBest(); if (OPTS.header !== 'off') setupHeader(); rushTab(); fitButton(); scrollTopOnNext(); tierTotals(); foldNav(); }
+  function init() { hookBest(); if (OPTS.header !== 'off') setupHeader(); rushTab(); fitTitle(); scrollTopOnNext(); tierTotals(); foldNav(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

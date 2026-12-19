@@ -39,19 +39,6 @@ details.pf-fold > .pf-nav { margin-top: 6px; }
 details.pf-fold .pf-nav h3 { display: none; }
 .pf-hero-sub b > * { display: inline !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; }
 
-/* 画面を整えるボタン（機種名の横） */
-#title-bar.pf-has-fit { position: relative; padding-right: 76px !important; padding-left: 12px !important; }
-#title-bar.pf-one-line { white-space: nowrap; overflow: hidden; }
-#pf-fit { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 3px; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.45); background: rgba(20,22,30,.78); color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); font-size: 11px; font-weight: bold; line-height: 1; cursor: pointer; }
-#pf-fit .pf-fit-ico { font-size: 13px; }
-#pf-fit:active { transform: translateY(-50%) scale(.94); }
 /* ボタン連打でズームしないように（ダブルタップ拡大を止める。ピンチ拡大はできる） */
 html, body, button, a, select, summary { touch-action: manipulation; }
-#pf-fit.pf-fit-inline { position: static; transform: none; margin-right: 6px; vertical-align: middle; }
-#pf-fit.pf-fit-inline:active { transform: scale(.94); }
-@media (max-width: 440px) { #pf-fit.pf-fit-inline { padding: 4px 7px; } #pf-fit.pf-fit-inline .pf-fit-txt { font-size: 10px; } }
-#title-bar #pf-fit.pf-fit-inline { padding: 4px 8px !important; font-size: 10.5px !important; min-height: 0 !important; height: auto !important; min-width: 0 !important; flex: none; letter-spacing: 0 !important; }
-#title-bar #pf-fit.pf-fit-inline::before, #title-bar #pf-fit.pf-fit-inline::after { content: none !important; }
-#title-bar.pf-has-inline-fit > span:first-child { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-#title-bar.pf-has-inline-fit button { white-space: nowrap; flex-shrink: 0; }
-@media (max-width: 440px) { #title-bar.pf-has-inline-fit > span:first-child { font-size: .9em; } }
+#title-bar.pf-one-line { white-space: nowrap; overflow: hidden; }
