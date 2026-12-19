@@ -1,0 +1,420 @@
+/* RUSHリザルト・退店画面の豪華表示（全機種共通。元はSAO） */
+/* ===== 獲得出玉の豪華表示（RUSHリザルト） ===== */
+/* フォント（どちらも SIL Open Font License 1.1／商用利用可。ライセンス文は fonts/ に同梱）
+   ・数字：Abril Fatface（細長く太い、パチンコの出玉表示風のセリフ数字）
+   ・「球」：Dela Gothic One（必要な文字を含む分割ファイルだけ） */
+@font-face {
+  font-family: 'PachiDigit';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/abril-fatface-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF;
+}
+@font-face {
+  font-family: 'PachiNum';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/dela-gothic-one-104.woff2) format('woff2');
+  unicode-range: U+4e01,U+4e21,U+4e38,U+52a9,U+547d,U+592e,U+5931,U+5b63,U+5c40,U+5dde,U+5e78,U+5efa,U+5fa1,U+604b,U+6075,U+62c5,U+632f,U+6a19,U+6c0f,U+6c11,U+6c96,U+6e05,U+70ba,U+71b1,U+7387,U+7403,U+75c5,U+77ed,U+795d,U+7b54,U+7cbe,U+7d19,U+7fa4,U+8089,U+81f4,U+8208,U+8336,U+8457,U+8a33,U+8c4a,U+8ca0,U+8ca8,U+8cc0,U+9014,U+964d,U+9803,U+983c,U+98db,U+ff17,U+ff21;
+}
+@font-face {
+  font-family: 'PachiNum';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/dela-gothic-one-111.woff2) format('woff2');
+  unicode-range: U+2b,U+d7,U+300e-300f,U+4e07,U+4e8c,U+512a,U+5149,U+518d,U+5236,U+52b9,U+52d9,U+5468,U+578b,U+57fa,U+5b8c,U+5ba2,U+5c02,U+5de5,U+5f37,U+5f62,U+623b,U+63d0,U+652f,U+672a,U+6848,U+6d41,U+7136,U+7537,U+754c,U+76f4,U+79c1,U+7ba1,U+7d44,U+7d4c,U+7dcf,U+7dda,U+7de8,U+82b1,U+897f,U+8ca9,U+8cfc,U+904e,U+9664,U+982d,U+9858,U+98a8,U+9a13,U+ff13,U+ff5c;
+}
+@font-face {
+  font-family: 'PachiNum';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/dela-gothic-one-114.woff2) format('woff2');
+  unicode-range: U+3e,U+3005,U+4e0d,U+4e88,U+4ecb,U+4ee3,U+4ef6,U+4fdd,U+4fe1,U+500b,U+50cf,U+5186,U+5316,U+53d7,U+540c,U+544a,U+54e1,U+5728,U+58f2,U+5973,U+5b89,U+5c71,U+5e02,U+5e97,U+5f15,U+5fc3,U+5fdc,U+601d,U+611b,U+611f,U+671f,U+6728,U+6765,U+683c,U+6b21,U+6ce8,U+6d3b,U+6d77,U+7530,U+7740,U+7acb,U+7d50,U+826f,U+8f09,U+8fbc,U+9001,U+9053,U+91ce,U+9762,U+98df;
+}
+@font-face {
+  font-family: 'PachiNum';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/dela-gothic-one-116.woff2) format('woff2');
+  unicode-range: U+a9,U+3010-3011,U+30e2,U+4e0b,U+4eca,U+4ed6,U+4ed8,U+4f53,U+4f5c,U+4f7f,U+53d6,U+540d,U+54c1,U+5730,U+5916,U+5b50,U+5c0f,U+5f8c,U+624b,U+6570,U+6587,U+6599,U+691c,U+696d,U+6cd5,U+7269,U+7279,U+7406,U+767a-767b,U+77e5,U+7d04,U+7d22,U+8005,U+80fd,U+81ea,U+8868,U+8981,U+89a7,U+901a,U+9023,U+90e8,U+91d1,U+9332,U+958b,U+96c6,U+9ad8,U+ff1a,U+ff1f;
+}
+@font-face {
+  font-family: 'PachiNum';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/dela-gothic-one-118.woff2) format('woff2');
+  unicode-range: U+21-22,U+27-2a,U+2c-3b,U+3f,U+41-4d,U+4f-5d,U+61-7b,U+7d,U+ab,U+ae,U+b2-b3,U+b7,U+bb,U+c9,U+cd,U+d6,U+d8,U+dc,U+e0-e5,U+e7-ed,U+ef,U+f1-f4,U+f6,U+f8,U+fa,U+fc-fd,U+103,U+14d,U+1b0,U+300-301,U+1ebf,U+1ec7,U+2013-2014,U+201c-201d,U+2039-203a,U+203c,U+2048-2049,U+2113,U+2122,U+65e5,U+6708,U+70b9;
+}
+
+.payout {
+  font-family: 'PachiDigit', 'PachiNum', 'Times New Roman', serif;
+  font-weight: 400;
+  display: inline-block;
+  position: relative;
+  line-height: 1.1;
+}
+.payout .pd { display: inline-block; }
+.payout-row .payout { padding-right: 6px; }
+.payout .pd.unit { font-family: 'Hiragino Kaku Gothic StdN', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif; font-weight: 900; font-size: .62em; margin-left: 3px; }
+.payout-row .payout { font-size: 22px; text-shadow: 1px 1px 0 #a87a1a, 2px 2px 0 #6e4b08; }
+
+/* 1万発〜：金のつやつや立体文字 */
+.payout-row.tier1 .payout, .payout-row.tier2 .payout { font-size: 28px; text-shadow: none; }
+.payout-row.tier1 .pd, .payout-row.tier2 .pd {
+  background: linear-gradient(180deg, #fffbe0 0%, #ffe066 22%, #f2a900 48%, #fff1a8 56%, #d08a00 72%, #7a4a00 84%, #6fe8ff 90%, #1e7f99 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.payout-row.tier1 .payout, .payout-row.tier2 .payout {
+  filter: drop-shadow(0 0 .6px #fff) drop-shadow(1px 1px 0 #8a5a00) drop-shadow(1px 1px 0 #6a4300) drop-shadow(1px 1px 0 #4a2e00) drop-shadow(0 0 6px rgba(255, 200, 60, .7));
+}
+.payout-row.tier1 .payout { animation: payout-shine 1.6s ease-in-out infinite; }
+@keyframes payout-shine { 50% { filter: drop-shadow(0 0 .6px #fff) drop-shadow(1px 1px 0 #8a5a00) drop-shadow(1px 1px 0 #6a4300) drop-shadow(1px 1px 0 #4a2e00) drop-shadow(0 0 12px rgba(255, 220, 90, 1)); } }
+
+/* 2万発〜：金の立体文字＋虹色の光がめぐる */
+.payout-row.tier2 .payout { font-size: 30px; animation: payout-rainbow-glow 1.8s linear infinite; }
+@keyframes payout-rainbow-glow {
+  0%    { filter: drop-shadow(1px 1px 0 #8a5a00) drop-shadow(1px 1px 0 #4a2e00) drop-shadow(0 0 7px #ff3b3b) drop-shadow(0 0 5px #ff3b3b); }
+  20%   { filter: drop-shadow(1px 1px 0 #8a5a00) drop-shadow(1px 1px 0 #4a2e00) drop-shadow(0 0 7px #ffe63b) drop-shadow(0 0 5px #ffe63b); }
+  40%   { filter: drop-shadow(1px 1px 0 #8a5a00) drop-shadow(1px 1px 0 #4a2e00) drop-shadow(0 0 7px #3bff7a) drop-shadow(0 0 5px #3bff7a); }
+  60%   { filter: drop-shadow(1px 1px 0 #8a5a00) drop-shadow(1px 1px 0 #4a2e00) drop-shadow(0 0 7px #3bd8ff) drop-shadow(0 0 5px #3bd8ff); }
+  80%   { filter: drop-shadow(1px 1px 0 #8a5a00) drop-shadow(1px 1px 0 #4a2e00) drop-shadow(0 0 7px #d33bff) drop-shadow(0 0 5px #d33bff); }
+  100%  { filter: drop-shadow(1px 1px 0 #8a5a00) drop-shadow(1px 1px 0 #4a2e00) drop-shadow(0 0 7px #ff3b3b) drop-shadow(0 0 5px #ff3b3b); }
+}
+
+/* 3万発〜：数字の中を、虹が川のように流れる（鬼がかり2の6000ボーナス枠と同じ流れ方）＋白い光が横切る。金のふちで立体的に */
+.payout-row.tier3, .payout-row.tier5 { flex-wrap: wrap; justify-content: center; }
+.payout-row.tier3 .rr-label, .payout-row.tier5 .rr-label { flex: 1 0 100%; }
+.payout-row.tier3 .payout, .payout-row.tier5 .payout {
+  font-size: clamp(40px, 13vw, 56px);
+  white-space: nowrap;
+  padding: 0 10px 6px;
+  text-shadow: none;
+}
+.payout-row.tier3 .payout {
+  background-image:
+    linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.85) 50%, rgba(255,255,255,0) 60%),
+    linear-gradient(90deg, #ff3b3b, #ff9d3b, #ffe93b, #3bff6a, #3bcfff, #6a3bff, #ff3bcf, #ff3b3b);
+  background-size: 250% 100%, 300% 100%;
+  background-repeat: no-repeat, repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 245, 200, .95);
+  animation: payout-river 2s linear infinite;
+  filter: drop-shadow(1.5px 0 0 #e8b400) drop-shadow(-1.5px 0 0 #e8b400) drop-shadow(0 1.5px 0 #b88200)
+          drop-shadow(1px 2px 0 #8a5a00) drop-shadow(1px 2px 0 #4a2e00) drop-shadow(0 0 10px rgba(255, 150, 220, .55));
+}
+.payout-row.tier3 .pd { color: transparent; }
+@keyframes payout-river {
+  from { background-position: 160% 0, 0% 50%; }
+  to   { background-position: -60% 0, 150% 50%; }
+}
+.payout-row.tier3, .payout-row.tier5 { position: relative; }
+/* キラキラは行の上に重ねる（数字の影フィルターがかからないように） */
+.payout-row.tier3::before, .payout-row.tier3::after,
+.payout-row.tier5::before, .payout-row.tier5::after {
+  content: '✦';
+  position: absolute;
+  color: #fff;
+  font-size: 18px;
+  text-shadow: 0 0 6px #fff, 0 0 12px #ffe680, 0 0 2px #e8b400;
+  pointer-events: none;
+  animation: payout-twinkle 1.2s ease-in-out infinite;
+}
+.payout-row.tier3::before, .payout-row.tier5::before { top: 30px; left: 22%; }
+.payout-row.tier3::after, .payout-row.tier5::after { bottom: 8px; right: 22%; animation-delay: -.6s; }
+@keyframes payout-twinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); } 50% { opacity: 1; transform: scale(1.2) rotate(45deg); } }
+
+/* 5万発〜：黒い縁の白文字。中を金のキラキラが上から降ってくる */
+.payout-row.tier5 .pd {
+  background-color: #fff;
+  background-image:
+    radial-gradient(circle, #ffc400 0 2.2px, transparent 3px),
+    radial-gradient(circle, #ffe680 0 1.6px, transparent 2.4px),
+    radial-gradient(circle, #d99a00 0 2px, transparent 2.8px);
+  background-size: 18px 22px, 13px 17px, 25px 29px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: payout-glitter 1.6s linear infinite;
+}
+.payout-row.tier5 .payout {
+  filter: drop-shadow(1.5px 0 0 #000) drop-shadow(-1.5px 0 0 #000) drop-shadow(0 1.5px 0 #000) drop-shadow(0 -1.5px 0 #000)
+          drop-shadow(1px 2px 0 #555) drop-shadow(1px 2px 0 #222) drop-shadow(0 0 8px rgba(255, 213, 74, .9));
+}
+@keyframes payout-glitter {
+  from { background-position: 0 0, 6px 0, 11px 0; }
+  to   { background-position: 0 22px, 6px 34px, 11px 29px; }
+}
+
+/* ランキング行：同じ豪華表示を1行に収まる大きさで */
+.rank-val { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0; }
+.rank-sub { font-size: 11px; color: #777; font-weight: bold; line-height: 1.35; text-align: right; }
+.rr-label .rank-sub { text-align: left; }
+.result-row.payout-row.compact { flex-wrap: nowrap; justify-content: space-between; }
+.result-row.payout-row.compact .rr-label { flex: none; }
+.result-row.payout-row.compact .payout { font-size: 22px; padding: 0 4px 2px; white-space: nowrap; }
+.result-row.payout-row.compact.tier3::before, .result-row.payout-row.compact.tier3::after,
+.result-row.payout-row.compact.tier5::before, .result-row.payout-row.compact.tier5::after { display: none; }
+/* 連チャン数の行（背景つき）でも数字がはみ出さないように */
+.result-row.highlight.payout-row .payout { padding-right: 6px; }
+
+/* ランキング：順位（金・銀・銅）と連チャン数を大きく */
+.rank-left { display: flex; flex-direction: row; align-items: baseline; gap: 36px; flex-wrap: nowrap; white-space: nowrap; }
+.rank-pos, .rank-chain {
+  font-family: 'PachiDigit', 'Times New Roman', serif;
+  display: inline-block;
+  line-height: 1.05;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.rank-pos small, .rank-chain small { font-family: 'Hiragino Kaku Gothic StdN', 'Hiragino Sans', 'Noto Sans JP', sans-serif; font-weight: 900; font-size: .55em; margin-left: 1px; }
+.rank-pos { font-size: 34px; filter: drop-shadow(1px 1px 0 rgba(0,0,0,.35)) drop-shadow(1px 1px 0 rgba(0,0,0,.25)); }
+.rank-pos.rank-1 { background-image: linear-gradient(180deg, #fffbe0 0%, #ffe066 25%, #f2a900 55%, #fff1a8 62%, #b87300 100%); filter: drop-shadow(0 0 .5px #7a4a00) drop-shadow(1px 1px 0 #8a5a00) drop-shadow(1px 1px 0 #5e3d00) drop-shadow(0 0 6px rgba(255, 200, 60, .7)); }
+.rank-pos.rank-2 { background-image: linear-gradient(180deg, #ffffff 0%, #e6ebf2 25%, #9aa4b2 55%, #f4f6fa 62%, #5f6875 100%); filter: drop-shadow(0 0 .5px #3d434c) drop-shadow(1px 1px 0 #6b7380) drop-shadow(1px 1px 0 #3d434c); }
+.rank-pos.rank-3 { background-image: linear-gradient(180deg, #ffe6cf 0%, #f0a86a 25%, #b8662a 55%, #f6c79c 62%, #6e3610 100%); filter: drop-shadow(0 0 .5px #4a2208) drop-shadow(1px 1px 0 #7a3c12) drop-shadow(1px 1px 0 #4a2208); }
+/* 連チャン数：通常は青、10連〜金、20連〜金＋虹の光、30連〜流れる虹、50連〜白黒 */
+.rank-chain { font-size: 22px; background-image: linear-gradient(180deg, #8fb6ff 0%, #2f6fdc 55%, #173f8a 100%); filter: drop-shadow(1px 1px 0 #0d2756); }
+.rank-chain.tier1, .rank-chain.tier2 { background-image: linear-gradient(180deg, #fffbe0 0%, #ffe066 25%, #f2a900 55%, #fff1a8 62%, #b87300 100%); filter: drop-shadow(1px 1px 0 #8a5a00) drop-shadow(1px 1px 0 #5e3d00); }
+.rank-chain.tier2 { animation: payout-rainbow-glow 1.8s linear infinite; }
+.rank-chain.tier3 {
+  background-image: linear-gradient(90deg, #ff3b3b, #ff9d3b, #ffe93b, #3bff6a, #3bcfff, #6a3bff, #ff3bcf, #ff3b3b);
+  background-size: 300% 100%;
+  animation: rank-chain-flow 2s linear infinite;
+  filter: drop-shadow(1px 0 0 #e8b400) drop-shadow(-1px 0 0 #e8b400) drop-shadow(1px 1px 0 #5e3d00);
+}
+@keyframes rank-chain-flow { from { background-position: 0% 50%; } to { background-position: 150% 50%; } }
+.rank-chain.tier5 { background-image: linear-gradient(#fff, #fff); filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000) drop-shadow(0 0 5px rgba(255, 213, 74, .9)); }
+.rank-top { display: inline-flex; align-items: center; gap: 4px; }
+.rank-newmark { font-size: 14px; }
+
+/* ===== RUSHリザルトのレイアウト（配置・整列・余白のみ） ===== */
+.rush-result-box { padding: 14px 16px; }
+.result-card { display: flex; flex-direction: column; gap: 14px; }
+
+/* 上段：TOTALを中央に大きく */
+.rc-total.payout-row { display: flex; flex-direction: column; align-items: center; gap: 2px; flex-wrap: nowrap; position: relative; }
+.rc-total .rr-label { flex: none; text-align: center; letter-spacing: 2px; }
+.rc-total.payout-row.tier3::before, .rc-total.payout-row.tier5::before { top: 22px; }
+
+/* 下段：左「連チャン数」・右「獲得出玉」。項目名と数値の高さを左右でそろえる */
+.rc-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr auto;
+  column-gap: 12px;
+  row-gap: 2px;
+  padding-top: 12px;
+  border-top: 1px solid #eee;
+  text-align: center;
+}
+.rc-label { grid-row: 1; }
+.rc-split .rc-label:nth-child(1) { grid-column: 1; }
+.rc-split .rc-label:nth-child(2) { grid-column: 2; }
+.rc-val { grid-row: 2; display: flex; align-items: center; justify-content: center; min-width: 0; position: relative; }
+.rc-split .rc-val:nth-child(3) { grid-column: 1; }
+.rc-split .rc-val:nth-child(4) { grid-column: 2; }
+.rc-note { grid-row: 3; grid-column: 1; font-size: 10px; color: #999; }
+/* 半分の幅に収まる大きさに（3万発級の大文字は中央の列幅に合わせる） */
+.rc-val.payout-row.tier3 .payout, .rc-val.payout-row.tier5 .payout { font-size: clamp(30px, 10vw, 40px); padding: 0 4px 4px; }
+.rc-val.payout-row.tier3::before, .rc-val.payout-row.tier5::before { top: 0; left: 8%; }
+.rc-val.payout-row.tier3::after, .rc-val.payout-row.tier5::after { bottom: 0; right: 8%; }
+.rc-val .rr-val { font-size: 20px; }
+
+/* ランキング：左25%（順位・連チャン数）／右75%（TOTAL・獲得出玉・金額と日付） */
+.rank-row.payout-row {
+  display: grid;
+  grid-template-columns: 25% 1fr;
+  column-gap: 8px;
+  align-items: center;
+  min-height: 92px;
+  padding: 8px 6px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  position: relative;
+}
+.rank-row.payout-row:last-child { margin-bottom: 0; }
+.rank-row.payout-row.rank-new { background: rgba(28,75,156,0.12); padding: 8px 6px; }
+.rank-row.payout-row::before, .rank-row.payout-row::after { display: none; }
+.rank-row .rank-left { flex-direction: column; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; }
+.rank-row .rank-top { justify-content: center; }
+.rank-row .rank-newmark { font-size: 12px; }
+.rank-right { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.rank-total { text-align: right; line-height: 1; }
+.rank-row.payout-row .payout { font-size: 22px; padding: 0 2px 2px 0; white-space: nowrap; }
+.rank-actual { text-align: right; font-size: 12px; color: #777; font-weight: bold; }
+.rank-bottom { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; color: #777; font-weight: bold; }
+.rank-bottom .rank-date { margin-left: 0; }
+
+/* ===== リザルトカード・ランキングカードの背景（枠内だけ） ===== */
+/* リザルトカード：白→淡いシャンパンゴールド、TOTALの後ろに柔らかい放射光、四隅にごく薄い輝き、細い金の枠 */
+.rush-result-box.result-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #d9bd78;
+  background:
+    radial-gradient(ellipse 70% 38% at 50% 22%, rgba(255, 240, 200, .9) 0%, rgba(255, 240, 200, .35) 45%, rgba(255, 240, 200, 0) 75%),
+    linear-gradient(180deg, #ffffff 0%, #fbf6ea 55%, #f3e7c8 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 2px 10px rgba(190, 150, 60, .12);
+}
+.rush-result-box.result-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 8% 10%, rgba(255, 255, 255, .95) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 14% 18%, rgba(230, 195, 110, .5) 0 1px, transparent 2px),
+    radial-gradient(circle at 92% 8%, rgba(255, 255, 255, .95) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 86% 15%, rgba(230, 195, 110, .45) 0 1px, transparent 2px),
+    radial-gradient(circle at 6% 90%, rgba(230, 195, 110, .45) 0 1px, transparent 2px),
+    radial-gradient(circle at 12% 95%, rgba(255, 255, 255, .9) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 94% 92%, rgba(255, 255, 255, .9) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 88% 86%, rgba(230, 195, 110, .45) 0 1px, transparent 2px),
+    radial-gradient(circle at 0% 0%, rgba(255, 236, 190, .35), transparent 22%),
+    radial-gradient(circle at 100% 100%, rgba(255, 236, 190, .35), transparent 22%);
+}
+.rush-result-box.result-card > * { position: relative; z-index: 1; }
+.result-card .rc-split { border-top-color: rgba(200, 165, 90, .3); }
+
+/* ランキングカード：白銀の淡いメタリック。各順位は左から白へ溶ける淡い色（1位シャンパンゴールド・2位プラチナ・3位ブロンズ） */
+.rush-result-box.rank-card {
+  border: 1px solid #d4d8de;
+  background: linear-gradient(160deg, #ffffff 0%, #f1f3f6 35%, #fafbfc 55%, #e9ecf0 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 2px 10px rgba(120, 130, 150, .1);
+}
+.rank-row.payout-row.rank-row-1 { background: linear-gradient(90deg, rgba(240, 220, 160, .55) 0%, rgba(246, 234, 200, .35) 35%, rgba(255, 255, 255, 0) 85%); }
+.rank-row.payout-row.rank-row-2 { background: linear-gradient(90deg, rgba(205, 212, 222, .6) 0%, rgba(226, 230, 236, .35) 35%, rgba(255, 255, 255, 0) 85%); }
+.rank-row.payout-row.rank-row-3 { background: linear-gradient(90deg, rgba(222, 178, 140, .45) 0%, rgba(236, 210, 186, .3) 35%, rgba(255, 255, 255, 0) 85%); }
+/* 新しく入った記録は、背景色の代わりに細い枠で示す */
+.rank-row.payout-row.rank-new { box-shadow: inset 0 0 0 1.5px rgba(28, 75, 156, .35); }
+
+/* ===== リザルトのタイトル（RUSH名／LT名をソシャゲ風に） ===== */
+.gacha-title {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto 10px;
+  padding: 16px 8px 10px;
+  text-align: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* 後ろの放射状の光 */
+.gacha-title .gt-rays {
+  position: absolute;
+  inset: -60% -10%;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 50% 50%, var(--gt-glow-a) 0%, transparent 55%),
+    repeating-conic-gradient(from 0deg at 50% 50%, var(--gt-glow-b) 0deg 8deg, transparent 8deg 20deg);
+  animation: gt-spin 14s linear infinite;
+  opacity: .9;
+}
+@keyframes gt-spin { to { transform: rotate(360deg); } }
+/* 上の小さなリボン */
+.gacha-title .gt-ribbon {
+  display: inline-block;
+  padding: 2px 16px;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: #fff;
+  background: linear-gradient(90deg, transparent, var(--gt-c3) 18%, var(--gt-c3) 82%, transparent);
+  text-shadow: 0 1px 0 var(--gt-edge);
+}
+/* RUSH名：太い斜体、上から白→色→濃い色のつや、白と濃い色の二重の縁、光彩。白い光が横切る */
+.gacha-title .gt-name {
+  position: relative;
+  display: block;
+  font-family: 'Arial Black', 'Hiragino Kaku Gothic StdN', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(24px, 8.5vw, 34px);
+  line-height: 1.1;
+  letter-spacing: .5px;
+  white-space: nowrap;
+  transform: skewX(-6deg);
+  background: linear-gradient(180deg, var(--gt-c1) 0%, var(--gt-c1) 30%, var(--gt-c2) 55%, var(--gt-c3) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1.2px #fff;
+  filter: drop-shadow(0 0 0 var(--gt-edge)) drop-shadow(1.5px 0 0 var(--gt-edge)) drop-shadow(-1.5px 0 0 var(--gt-edge))
+          drop-shadow(0 1.5px 0 var(--gt-edge)) drop-shadow(0 -1.5px 0 var(--gt-edge)) drop-shadow(0 3px 0 var(--gt-edge))
+          drop-shadow(0 0 10px var(--gt-glow));
+}
+.gacha-title .gt-name::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 40%, rgba(255,255,255,.95) 50%, transparent 60%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0;
+  animation: gt-shine 2.6s ease-in-out infinite;
+}
+@keyframes gt-shine { from { background-position: 150% 0; } 60%, to { background-position: -50% 0; } }
+.gacha-title .gt-rays { -webkit-mask-image: radial-gradient(ellipse 55% 60% at 50% 50%, #000 35%, transparent 100%); mask-image: radial-gradient(ellipse 55% 60% at 50% 50%, #000 35%, transparent 100%); }
+
+/* ===== 退店画面の数字（お金らしい金属の立体文字。虹は使わない） ===== */
+.money { display: inline-flex; align-items: baseline; gap: 2px; white-space: nowrap; }
+.money .m-num, .money .m-unit {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.money .m-num { font-family: 'PachiDigit', 'Times New Roman', serif; font-size: 22px; letter-spacing: .5px; line-height: 1.1; }
+.money .m-unit { font-family: 'Hiragino Kaku Gothic StdN', 'Hiragino Sans', 'Noto Sans JP', sans-serif; font-weight: 900; font-size: 14px; }
+/* 金貨の金：明るい山吹〜濃い金、細い白のハイライト */
+.money.m-gold .m-num, .money.m-gold .m-unit { background-image: linear-gradient(180deg, #fff8d6 0%, #ffe27a 22%, #e8a910 50%, #fff0a0 58%, #b67a00 78%, #7a4f00 100%); }
+.money.m-gold { filter: drop-shadow(0 0 .5px #6a4300) drop-shadow(1px 1px 0 #8a5a00) drop-shadow(1px 1px 0 #5e3d00); }
+/* 赤銅：投資額やマイナス収支 */
+.money.m-red .m-num, .money.m-red .m-unit { background-image: linear-gradient(180deg, #ffd9d0 0%, #f2826b 25%, #c0392b 55%, #f5a08c 62%, #8a1f14 100%); }
+.money.m-red { filter: drop-shadow(0 0 .5px #4a0d08) drop-shadow(1px 1px 0 #6e1a10) drop-shadow(1px 1px 0 #3e0b06); }
+/* 紺の金属：回転数・回数 */
+.money.m-navy .m-num, .money.m-navy .m-unit { background-image: linear-gradient(180deg, #e3ecff 0%, #8fb0ea 28%, #2e5aa8 58%, #9ab8ec 64%, #16306a 100%); }
+.money.m-navy { filter: drop-shadow(0 0 .5px #0b1a3a) drop-shadow(1px 1px 0 #1a326a) drop-shadow(1px 1px 0 #0b1a3a); }
+/* 収支は大きく、金のときは光らせる */
+.money.m-big .m-num { font-size: 34px; }
+.money.m-big .m-unit { font-size: 18px; }
+.money.m-gold.m-big { filter: drop-shadow(0 0 .5px #6a4300) drop-shadow(1px 1px 0 #8a5a00) drop-shadow(1px 2px 0 #5e3d00) drop-shadow(1px 2px 0 #3a2500) drop-shadow(0 0 8px rgba(255, 200, 60, .75)); }
+.money.m-red.m-big { filter: drop-shadow(0 0 .5px #4a0d08) drop-shadow(1px 1px 0 #6e1a10) drop-shadow(1px 2px 0 #3e0b06) drop-shadow(1px 2px 0 #2a0703); }
+.result-row.money-total { align-items: center; }
+
+.rank-madelist { color: #d0412f; font-weight: 900; text-align: center; margin: 2px 0 8px; }
+
+/* ===== 暗い画面の機種用（body に fx-dark） ===== */
+body.fx-dark .rush-result-box.result-card {
+  border: 1px solid #a8843a;
+  background:
+    radial-gradient(ellipse 70% 38% at 50% 22%, rgba(255, 200, 90, .22) 0%, rgba(255, 200, 90, .08) 45%, rgba(255, 200, 90, 0) 75%),
+    linear-gradient(180deg, #17120a 0%, #1f170b 55%, #2b1f0c 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 220, 150, .08), 0 2px 12px rgba(0, 0, 0, .5);
+}
+body.fx-dark .result-card .rc-split { border-top-color: rgba(200, 165, 90, .25); }
+body.fx-dark .rush-result-box.rank-card {
+  border: 1px solid #4a4f58;
+  background: linear-gradient(160deg, #1c1f24 0%, #14161a 45%, #22262c 100%);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .5);
+}
+body.fx-dark .rank-row.payout-row.rank-row-1 { background: linear-gradient(90deg, rgba(212, 175, 55, .28) 0%, rgba(212, 175, 55, .12) 35%, rgba(0, 0, 0, 0) 85%); }
+body.fx-dark .rank-row.payout-row.rank-row-2 { background: linear-gradient(90deg, rgba(190, 198, 210, .24) 0%, rgba(190, 198, 210, .1) 35%, rgba(0, 0, 0, 0) 85%); }
+body.fx-dark .rank-row.payout-row.rank-row-3 { background: linear-gradient(90deg, rgba(205, 127, 70, .26) 0%, rgba(205, 127, 70, .1) 35%, rgba(0, 0, 0, 0) 85%); }
+body.fx-dark .rank-row.payout-row.rank-new { box-shadow: inset 0 0 0 1.5px rgba(255, 90, 90, .5); }
+body.fx-dark .rank-actual, body.fx-dark .rank-bottom, body.fx-dark .rank-sub { color: #999; }
+body.fx-dark .rank-madelist { color: #ff5a5a; }
+body.fx-dark .rc-note { color: #777; }
+body.fx-dark .result-card .rr-label, body.fx-dark .rank-card .rr-label, body.fx-dark .rank-card .rr-section { color: #aaa; }

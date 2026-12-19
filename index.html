@@ -16,7 +16,10 @@
 <noscript><meta http-equiv="refresh" content="0;url=https://pachi-fukabori.com/boukyousei/"></noscript>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>パチンコシミュレーター（e北斗の拳11 暴凶星）</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=pf1">
+  <link rel="stylesheet" href="resultfx.css?v=1">
+  <link rel="icon" href="https://pachi-fukabori.com/chara/icon-64.png">
+  <link rel="stylesheet" href="https://wwi195.github.io/pf-common/pf-start.css">
   <link rel="stylesheet" href="https://wwi195.github.io/pf-common/pf-hero.css">
   <link rel="stylesheet" href="https://wwi195.github.io/pf-common/pf-bg.css">
   <link rel="stylesheet" href="https://wwi195.github.io/pf-common/pf-theme.css">
@@ -114,6 +117,20 @@
       </div>
     </div>
 
+    <div id="hist-area">
+      <div class="hist-title"><span>大当たり履歴（1ブロック=100回転）</span><span>← 新しい ｜ 過去 →</span></div>
+      <div class="hist-body">
+        <div class="hist-axis"><span>0</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span><span>600</span><span>700</span></div>
+        <div class="hist-scroll"><div class="hist-cols" id="hist-cols"></div></div>
+      </div>
+    </div>
+
+    <!-- 差玉推移グラフ：横軸=総回転数、縦軸=差玉（持ち玉−投資玉） -->
+    <div id="slump-area">
+      <div class="slump-title"><span>差玉推移（1000円=250玉）</span><span id="slump-now"></span></div>
+      <svg id="slump-svg" viewBox="0 0 360 170" preserveAspectRatio="none"></svg>
+    </div>
+
     <div id="log-area">
       <div id="log-title">履歴</div>
       <div id="log-list"></div>
@@ -122,8 +139,15 @@
   </div>
   <script src="complete.js?v=8"></script>
   <script src="logic.js"></script>
-  <script src="script.js"></script>
+  <script src="https://wwi195.github.io/pf-common/vendor/html2canvas.min.js"></script>
+  <script src="https://wwi195.github.io/pf-common/share.js"></script>
+  <script src="https://wwi195.github.io/pf-common/card.js"></script>
+  <script src="resultfx.js?v=1"></script>
+  <script src="script.js?v=pf1"></script>
+  <script src="https://wwi195.github.io/pf-common/pf-start.js"></script>
   <script src="https://wwi195.github.io/pf-common/pf-hero.js"></script>
+  <script src="https://wwi195.github.io/pf-common/pf-auto.js"></script>
   <script src="https://wwi195.github.io/site-analytics/tracker.js?v=1" data-site-id="pachinko-simulator-boukyousei"></script>
+<script src="https://pachi-fukabori.com/nav.js" defer></script>
 </body>
 </html>

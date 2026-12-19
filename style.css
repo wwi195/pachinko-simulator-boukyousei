@@ -473,3 +473,47 @@ body {
 .log-item.rush   { color: #ff5555; }
 .log-item.charge { color: #e0a030; }
 .log-item.add    { color: #999; }
+
+/* ---- 大当たり履歴・差玉推移グラフ（グールと同じ黒基調・2026-12-19） ---- */
+#hist-area { background: #0a0a0a; border-top: 1px solid #222; padding: 6px 10px 8px; flex-shrink: 0; }
+.hist-title { font-size: 10px; color: #666; letter-spacing: 1px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+.hist-body { display: flex; }
+.hist-axis { display: flex; flex-direction: column-reverse; width: 26px; flex-shrink: 0; padding-bottom: 30px; }
+.hist-axis span { height: 16px; font-size: 8px; color: #666; text-align: right; padding-right: 3px; line-height: 16px; transform: translateY(8px); }
+.hist-scroll { flex: 1; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+.hist-scroll::-webkit-scrollbar { height: 4px; }
+.hist-scroll::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+.hist-cols { display: flex; gap: 4px; min-height: 160px; padding-bottom: 2px; }
+.hist-col { width: 32px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.hist-g { font-size: 8px; color: #888; margin-bottom: 2px; white-space: nowrap; }
+.hist-more { font-size: 10px; line-height: 10px; margin-bottom: 1px; color: #888; }
+.hist-block { width: 24px; height: 14px; margin-top: 2px; border-radius: 2px; }
+.hist-col.charge .hist-block    { background: linear-gradient(180deg, #b38cff, #6a3fc0); }
+.hist-col.zugar .hist-block     { background: linear-gradient(180deg, #7fb2ff, #2b5fc4); }
+.hist-col.rush .hist-block      { background: linear-gradient(180deg, #ff6b6b, #c62828); box-shadow: 0 0 3px rgba(255,80,80,0.5); }
+.hist-col.big-chain .hist-block { background: linear-gradient(180deg, #ffe27a, #e0a800); box-shadow: 0 0 4px rgba(224,168,0,0.7); }
+.hist-type { margin-top: 4px; font-size: 8px; font-weight: bold; height: 12px; white-space: nowrap; }
+.hist-col.charge .hist-type    { color: #b38cff; }
+.hist-col.zugar .hist-type     { color: #7fb2ff; }
+.hist-col.rush .hist-type      { color: #ff6b6b; }
+.hist-col.big-chain .hist-type { color: #ffd23f; }
+.hist-idx { font-size: 8px; color: #555; height: 12px; }
+.hist-empty { font-size: 10px; color: #666; padding: 20px 4px; }
+.hist-col.pending .hist-block { background: #333; }
+.hist-col.now .hist-block { background: transparent; border: 1px dashed #666; }
+.hist-col.now .hist-type, .hist-col.pending .hist-type { color: #888; }
+
+/* ---- 差玉推移グラフ ---- */
+#slump-area { background: #0a0a0a; border-top: 1px solid #222; padding: 6px 10px 10px; flex-shrink: 0; }
+#slump-area .hist-title b.plus { color: #44cc88; }
+#slump-area .hist-title b.minus { color: #ff6b6b; }
+#slump-svg { width: 100%; height: 170px; display: block; }
+#slump-svg .sl-grid { stroke: #222; stroke-width: 1; }
+#slump-svg .sl-zero { stroke: #666; stroke-width: 1; stroke-dasharray: 3 3; }
+#slump-svg .sl-ylab { fill: #666; font-size: 9px; text-anchor: end; }
+#slump-svg .sl-xlab { fill: #666; font-size: 9px; text-anchor: middle; }
+#slump-svg .sl-line { fill: none; stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#slump-svg .sl-dot.plus  { fill: #44cc88; }
+#slump-svg .sl-dot.minus { fill: #ff6b6b; }
+.slump-title { font-size: 10px; color: #666; letter-spacing: 1px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+.slump-title b.plus { color: #44cc88; } .slump-title b.minus { color: #ff6b6b; }

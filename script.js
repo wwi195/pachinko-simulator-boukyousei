@@ -19,6 +19,8 @@ const game = {
   rushHitCounts: { big: 0, mid: 0, small: 0, none: 0 },
   rushSessionHitCounts: { big: 0, mid: 0, small: 0, none: 0 },
   rushEntryBalls: 0, // RUSH突入契機（初当たり）の実質獲得出玉
+  rushNominal: 0, // 初当たり含むRUSHの表示出玉（TOTAL）
+  hitHistory: [], // 大当たり履歴 [{games, chain}]（新しい順。chain=null はRUSH結果待ち、0はRUSHなし）
   rushCycleSpins: 0, // 直近のRUSH突入/当選から何回転目か
   allRushStats: { rushTotalSpins: 0 },
   rush: null,
@@ -82,6 +84,8 @@ function runNormalSpin() {
     const info = ZUGAR_TYPES[typeKey];
     game.zugarCounts[typeKey]++;
     addBalls(info.actual); // 収支には実質獲得出玉を計上
+    ResultCards.hit(game.currentSpins, P_TOTAL_HIT, '回転', '初当たり');
+    game.hitHistory.unshift({ games: game.currentSpins, chain: info.entersRush ? null : 0 });
     game.currentSpins = 0;
     game.lastHitSpins = game.totalSpins;
     game.pending = { source: 'zugar', typeKey, balls: info.balls, actual: info.actual, entersRush: info.entersRush };
@@ -96,6 +100,7 @@ function runNormalSpin() {
     const actual = upgraded ? CHARGE_ACTUAL_UPGRADED : CHARGE_ACTUAL_PLAIN;
     game.chargeCounts[upgraded ? 'upgraded' : 'plain']++;
     addBalls(actual); // 収支には実質獲得出玉を計上
+    if (upgraded) game.hitHistory.unshift({ games: game.currentSpins, chain: null });
     game.pending = { source: 'charge', upgraded, balls, actual, entersRush: upgraded };
     addLog(`チャージ！ ＋${balls}球${upgraded ? '（2R+10R昇格）' : ''}`, 'charge'); // 表示出玉は今まで通り
     setState('hit_result');
@@ -125,6 +130,7 @@ function handleHitContinue() {
     game.rush = createRushState();
     game.rushSessionHitCounts = { big: 0, mid: 0, small: 0, none: 0 };
     game.rushEntryBalls = game.pending.actual; // 初当たりの実質獲得出玉をRUSH側の総獲得出玉に持ち越す
+    game.rushNominal = game.pending.balls; // 表示出玉（TOTAL）も初当たりから数える
     game.rushCycleSpins = 0;
     game.mode = 'rush';
     game.rushEntryCount++;
@@ -156,6 +162,8 @@ function runRushSpin() {
   }
 
   if (outcome === 'rush_end') {
+    const last = game.hitHistory[0];
+    if (last && last.chain === null) last.chain = game.rush.totalHits + 1; // 初当たり含む連チャン数
     addLog('拳王RUSH終了 → リザルトへ');
     setState('rush_result');
     return true;
@@ -165,6 +173,7 @@ function runRushSpin() {
   game.rushHitCounts[hitType]++;
   game.rushSessionHitCounts[hitType]++;
   addBalls(actual); // 収支には実質獲得出玉を計上
+  game.rushNominal += balls;
   const hitPercent = wasReservePhase
     ? Math.round(RUSH_RESERVE_HIT_TYPES[hitType].weight * 100)
     : Math.round(RUSH_HIT_TYPES[hitType].weight * 100);
@@ -245,7 +254,11 @@ function handleTaiten() {
 }
 
 function resetGame() {
+  ResultCards.reset();
   Complete.reset();
+  game.rushNominal = 0;
+  game.hitHistory = [];
+  game.slump = [{ x: 0, y: 0 }];
   game.state           = 'normal_idle';
   game.mode            = 'normal';
   game.spinRate        = DEFAULT_SPIN_RATE;
@@ -280,12 +293,113 @@ function setState(state) {
   render();
 }
 
+// RUSH 1サイクル（ST10回＋残保留4個）で1回以上当たる確率＝継続率
+const RUSH_CONTINUE_RATE = 1 - (1 - P_RUSH_CHANCE) ** (RUSH_ST_COUNT + RUSH_RESERVE_COUNT);
+
 function render() {
   renderHeader();
   renderModeBadge();
   renderMainScreen();
+  // RUSH突入率（図柄揃い57%＋チャージ昇格4%）× 継続率 → 単発の確率
+  ResultCards.history(game.hitHistory[0], 1 - 0.61 * RUSH_CONTINUE_RATE);
+  if (/^(normal_idle|lose_result|taiten_result|eigyo_alert)$/.test(game.state)) {
+    ResultCards.drought(game.currentSpins, P_TOTAL_HIT, '回転', '初当たり');
+  }
   renderRushStats();
+  renderHitGraph();
+  renderSlumpGraph();
   Complete.update();
+}
+
+// ---- 差玉推移グラフ ----
+// 差玉 = 持ち玉 − 投資玉（1000円=250玉）。横軸は通常時の総回転数
+function currentDiffBalls() {
+  return Math.round(game.mochiDama - game.toushi / 4);
+}
+function recordSlump() {
+  if (!game.slump) game.slump = [{ x: 0, y: 0 }];
+  const y = currentDiffBalls();
+  const pts = game.slump;
+  const last = pts[pts.length - 1];
+  if (last.x === game.totalSpins && last.y === y) return;
+  pts.push({ x: game.totalSpins, y });
+  if (pts.length > 40000) game.slump = pts.filter((_, i) => i % 2 === 0 || i === pts.length - 1);
+}
+function slumpNiceStep(range) {
+  const raw = range / 4;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / pow;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * pow;
+}
+function renderSlumpGraph() {
+  const el = document.getElementById('slump-svg');
+  if (!el) return;
+  recordSlump();
+  const pts = game.slump;
+  const W = 360, H = 170, L = 46, R = 8, T = 10, B = 22;
+  const maxX = Math.max(100, pts[pts.length - 1].x);
+  let minY = 0, maxY = 0;
+  pts.forEach((p) => { if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; });
+  if (maxY - minY < 1000) { maxY += 500; minY -= 500; }
+  const step = slumpNiceStep(maxY - minY);
+  minY = Math.floor(minY / step) * step;
+  maxY = Math.ceil(maxY / step) * step;
+  const sx = (x) => L + (x / maxX) * (W - L - R);
+  const sy = (y) => T + (1 - (y - minY) / (maxY - minY)) * (H - T - B);
+  let grid = '';
+  for (let v = minY; v <= maxY + 1e-9; v += step) {
+    const y = sy(v).toFixed(1);
+    grid += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" class="${v === 0 ? 'sl-zero' : 'sl-grid'}"/>`;
+    grid += `<text x="${L - 4}" y="${(+y + 3).toFixed(1)}" class="sl-ylab">${v.toLocaleString()}</text>`;
+  }
+  const xStep = slumpNiceStep(maxX);
+  for (let v = 0; v <= maxX + 1e-9; v += xStep) {
+    const anchor = sx(v) > W - R - 16 ? ' style="text-anchor:end"' : '';
+    grid += `<text x="${sx(v).toFixed(1)}" y="${H - 6}" class="sl-xlab"${anchor}>${v.toLocaleString()}</text>`;
+  }
+  const maxPts = (W - L - R) * 2;
+  const stride = Math.max(1, Math.floor(pts.length / maxPts));
+  const line = pts.filter((_, i) => i % stride === 0 || i === pts.length - 1)
+    .map((p) => `${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ');
+  const cur = pts[pts.length - 1];
+  const cls = cur.y >= 0 ? 'plus' : 'minus';
+  const zeroOff = Math.min(1, Math.max(0, (sy(0) - T) / (H - T - B))).toFixed(4);
+  el.innerHTML = `<defs><linearGradient id="sl-grad" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${H - B}">
+      <stop offset="${zeroOff}" stop-color="#2e9e5e"/><stop offset="${zeroOff}" stop-color="#d64545"/>
+    </linearGradient></defs>
+    ${grid}
+    <polyline points="${line}" class="sl-line" stroke="url(#sl-grad)"/>
+    <circle cx="${sx(cur.x).toFixed(1)}" cy="${sy(cur.y).toFixed(1)}" r="3" class="sl-dot ${cls}"/>`;
+  document.getElementById('slump-now').innerHTML =
+    `現在 <b class="${cls}">${cur.y >= 0 ? '+' : ''}${cur.y.toLocaleString()}玉</b>（${game.totalSpins.toLocaleString()}回転）`;
+}
+
+// ---- 大当たり履歴グラフ ----
+const HIST_BLOCK = 100;
+const HIST_MAX_BLOCKS = 7;
+function renderHitGraph() {
+  const el = document.getElementById('hist-cols');
+  if (!el) return;
+  const col = (cls, games, label, idx) => {
+    const blocks = Math.min(HIST_MAX_BLOCKS, Math.max(1, Math.ceil(games / HIST_BLOCK)));
+    const more = games >= HIST_BLOCK * HIST_MAX_BLOCKS ? '<div class="hist-more">▲</div>' : '';
+    return `<div class="hist-col ${cls}">
+      <div class="hist-g">${games}</div>${more}
+      ${'<div class="hist-block"></div>'.repeat(blocks)}
+      <div class="hist-type">${label}</div>
+      <div class="hist-idx">${idx}</div>
+    </div>`;
+  };
+  let html = col('now', game.currentSpins, '現在', '');
+  game.hitHistory.forEach((h, i) => {
+    let cls, label;
+    if (h.chain === null) { cls = 'pending'; label = '…'; }
+    else if (h.chain >= 1) { cls = h.chain >= 10 ? 'big-chain' : 'rush'; label = `${h.chain}連`; }
+    else { cls = 'zugar'; label = '単発'; }
+    html += col(cls, h.games, label, i + 1);
+  });
+  if (game.hitHistory.length === 0) html += '<div class="hist-empty">まだ大当たりがありません</div>';
+  el.innerHTML = html;
 }
 
 function renderHeader() {
@@ -436,8 +550,9 @@ function buildScreen(state) {
         return `<div class="screen">
         <p class="chain-label">${chainCount}連チャン中</p>
         <p class="rush-title">拳王RUSH</p>
-        <p class="rush-total-balls">総獲得出玉 ${totalBalls.toLocaleString()}球</p>
-        <p class="rush-sub">ST残り <span>${game.rush.stRemaining}</span> 回</p>
+        <p class="pf-total">TOTAL ${game.rushNominal.toLocaleString()}個</p>
+        <p class="rush-sub">獲得出玉 <span>${totalBalls.toLocaleString()}</span> 球</p>
+        <p class="rush-sub">ST残り <span id="st-remaining-num">${game.rush.stRemaining}</span> 回</p>
         <div class="rush-spin-btns">
           <button class="btn-rush-spin" onclick="handleRushSpin()">1回転</button>
           <button class="btn-rush-spin" onclick="handleRushSpin10()">10回転</button>
@@ -451,7 +566,8 @@ function buildScreen(state) {
       return `<div class="screen">
         <p class="chain-label">${chainCount}連チャン中</p>
         <p class="rush-title">拳王RUSH</p>
-        <p class="rush-total-balls">総獲得出玉 ${totalBalls.toLocaleString()}球</p>
+        <p class="pf-total">TOTAL ${game.rushNominal.toLocaleString()}個</p>
+        <p class="rush-sub">獲得出玉 <span>${totalBalls.toLocaleString()}</span> 球</p>
         <p class="rush-sub">保留 <span>${game.rush.reserveRemaining}</span></p>
         <button class="btn-action" onclick="handleRushConsumeReserve()">消化する</button>
         <p class="prob-hint">当選確率 1/10.7</p>
@@ -483,21 +599,18 @@ function buildScreen(state) {
       if (h.small > 0) lines.push(`<div class="result-row"><span class="rr-label">1500個</span><span class="rr-val">×${h.small}回</span></div>`);
       if (h.none  > 0) lines.push(`<div class="result-row"><span class="rr-label">STリセット</span><span class="rr-val">×${h.none}回</span></div>`);
       if (lines.length === 0) lines.push(`<p style="color:#555; font-size:13px;">大当たりなし</p>`);
+      const r = game.rush;
       return `<div class="screen">
-        <p class="rush-result-title">拳王RUSH リザルト</p>
-        <div class="rush-result-box">
-          <div class="result-row highlight">
-            <span class="rr-label">連チャン数（初当たり含む）</span>
-            <span class="rr-val gold">${chainCount}連</span>
-          </div>
-          <div class="result-row">
-            <span class="rr-label">獲得出玉（初当たり含む）</span>
-            <span class="rr-val gold">${totalBalls.toLocaleString()}球</span>
-          </div>
+        ${FX.title({ name: '拳王RUSH', c1: '#fff0e0', c2: '#ff5b4d', c3: '#5a0a0a', glow: '#ff3b2f', edge: '#200000' })}
+        <div class="rush-result-box result-card">
+          ${FX.head(game.rushNominal, chainCount, totalBalls)}
           <hr class="result-hr">
           <p class="rr-section">ボーナス内訳</p>
           ${lines.join('')}
         </div>
+        ${FX.rankCard(FX.record('boukyouseiRankingFX', r, totalBalls, chainCount, game.rushNominal))}
+        ${ResultCards.chain(chainCount, totalBalls, RUSH_CONTINUE_RATE ** (chainCount - 1), r)}
+        ${Share.button('#main-screen', '{chain}連チャン リザルト')}
         <button class="btn-action" onclick="handleRushResultEnd()" style="margin-top:16px;">▶ 通常へ戻る</button>
       </div>`;
     }
@@ -563,6 +676,7 @@ function buildScreen(state) {
             <span class="rr-val">${game.totalRushHits}回</span>
           </div>
         </div>
+        ${Share.button('#main-screen', '本日の収支')}
         <button class="btn-action" onclick="resetGame()" style="margin-top:8px;">▶ 最初の画面に戻る</button>
       </div>`;
     }
@@ -581,3 +695,60 @@ Complete.setup({
   adjust: n => { game.mochiDama -= n; render(); },
   onRestart: () => resetGame(),
 });
+
+// 結果共有（画面を画像にしてX・LINEへ）
+Share.setup({
+  machine: 'e北斗の拳11 暴凶星',
+  url: 'https://pachi-fukabori.com/boukyousei/',
+  spinRate: () => game.spinRate,
+});
+
+// ---- 開いた瞬間の2択：RUSHから打つ（pf-start.js）----
+// RUSHに入る図柄揃い（10R×3・10R）を本来の割合で抽選
+window.PF_START = {
+  endHandlers: ['handleRushResultEnd'],
+  reset: () => resetGame(),
+  rushStart() {
+    const keys = ZUGAR_TYPE_ORDER.filter((k) => ZUGAR_TYPES[k].entersRush);
+    const total = keys.reduce((a, k) => a + ZUGAR_TYPES[k].weight, 0);
+    let r = Math.random() * total;
+    let typeKey = keys[keys.length - 1];
+    for (const k of keys) { if ((r -= ZUGAR_TYPES[k].weight) < 0) { typeKey = k; break; } }
+    const info = ZUGAR_TYPES[typeKey];
+    game.zugarCounts[typeKey]++;
+    addBalls(info.actual);
+    game.pending = { source: 'zugar', typeKey, balls: info.balls, actual: info.actual, entersRush: true };
+    game.hitHistory.unshift({ games: 0, chain: null });
+    addLog('RUSHから打つ', 'win');
+    setState('hit_result');
+  },
+};
+
+// ---- オート（pf-common/pf-auto.js）----
+// 通常時は当たりまでスキップ、RUSHはST10回＋保留4個を1回ずつ（残り10回から0.3秒ずつ）。営業終了で一旦止まる
+window.PF_AUTO = {
+  state: () => game.state,
+  normalIdle: 'normal_idle',
+  rushIdle: 'rush_idle',
+  normalSkip() {
+    for (let i = 0; i < 200000; i++) {
+      if (checkEigyoAlert()) return;
+      if (runNormalSpin()) return;
+    }
+    setState('normal_idle');
+  },
+  stRemaining: () => (game.rush ? game.rush.stRemaining + game.rush.reserveRemaining : 0),
+  rushFast: () => handleRushSpin(),
+  rushSpin: () => handleRushSpin(),
+  fastBusy: () => false,
+  steps: {
+    hit_result: 'handleHitContinue',
+    lose_result: 'backToNormal',
+    rush_hit_result: 'handleRushHitContinue',
+    rush_result: 'handleRushResultEnd',
+  },
+  pauseStates: ['eigyo_alert'],
+  resumeHandlers: ['handleEigyoHai'],
+  stopStates: ['taiten_result'],
+  rushEndStates: ['rush_result'],
+};
