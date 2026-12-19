@@ -87,7 +87,8 @@
 
   // 最高出玉＝RUSH結果（結果カード）に出る出玉の最高値。リセットで0に戻す
   function hookBest() {
-    const RC = window.ResultCards;
+    // ResultCards は各機種で const 宣言（window のプロパティにならない）なので名前で直接参照する
+    const RC = typeof ResultCards !== 'undefined' ? ResultCards : window.ResultCards;
     if (!RC || RC.__pfHooked) return;
     RC.__pfHooked = true;
     if (typeof RC.chain === 'function') {
